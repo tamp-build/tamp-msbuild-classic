@@ -123,15 +123,10 @@ public sealed class MSBuildClassicIntegrationTests : IDisposable
         Assert.Contains("FOO_BAR", contents);
     }
 
-    // Documents a wrapper-side gap surfaced during initial Windows integ:
-    // MSBuild's CLI parser interprets ';' inside /p:Name=Value as a
-    // property-list separator unless the value is escaped (%3B). The wrapper
-    // currently emits raw semicolons (see existing unit test at
-    // MSBuildClassicTests.cs ~ln 97), so this case fails with
-    // "MSBUILD : error MSB1006: Property is not valid. Switch: FOO_BAR".
-    // Sending a separate diagnostic to the wrapper maintainer; flipping
-    // Skip off becomes part of that fix's PR.
-    [Fact(Skip = "Wrapper emits unescaped ';' in /p:Name=Value. See finding sent to airm5; flip Skip off once wrapper escapes %3B / %2C.")]
+    // MSBuild's CLI parser reads ';' inside /p:Name=Value as a property-list separator unless the value is
+    // escaped (%3B); unescaped it fails with MSB1006. The wrapper escapes ';' and ',' (TAM-270), and this proves
+    // the escaped value reaches the compiler intact.
+    [Fact]
     public void Build_Propagates_Semicolon_Separated_Property_Values()
     {
         if (!_windows) return;
